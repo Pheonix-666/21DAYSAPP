@@ -7,6 +7,18 @@ import { useEffect } from 'react';
 import 'react-native-reanimated';
 
 import { useColorScheme } from '@/components/useColorScheme';
+import { AppProvider } from './context/AppContext';
+
+import { 
+  Lexend_400Regular, 
+  Lexend_600SemiBold, 
+  Lexend_700Bold, 
+  Lexend_800ExtraBold 
+} from '@expo-google-fonts/lexend';
+import { 
+  PlusJakartaSans_400Regular, 
+  PlusJakartaSans_600SemiBold 
+} from '@expo-google-fonts/plus-jakarta-sans';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -24,6 +36,12 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const [loaded, error] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
+    Lexend_400Regular,
+    Lexend_600SemiBold,
+    Lexend_700Bold,
+    Lexend_800ExtraBold,
+    PlusJakartaSans_400Regular,
+    PlusJakartaSans_600SemiBold,
     ...FontAwesome.font,
   });
 
@@ -35,6 +53,11 @@ export default function RootLayout() {
   useEffect(() => {
     if (loaded) {
       SplashScreen.hideAsync();
+      // Initialize notifications
+      import('../services/notifications').then(({ registerForPushNotificationsAsync, scheduleDailyReminder }) => {
+        registerForPushNotificationsAsync();
+        scheduleDailyReminder();
+      }).catch(console.error);
     }
   }, [loaded]);
 
@@ -49,11 +72,14 @@ function RootLayoutNav() {
   const colorScheme = useColorScheme();
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-      </Stack>
-    </ThemeProvider>
+    <AppProvider>
+      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <Stack>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+          <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+        </Stack>
+      </ThemeProvider>
+    </AppProvider>
   );
 }
